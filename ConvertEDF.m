@@ -1,6 +1,6 @@
 function PSGdata = ConvertEDF(filename,datatype) 
 %-------------------------------------------------- 
-% EDF�t�@�C����mat�`���ɕϊ�����struct�f�[�^�ɕϊ����邽�߂̊֐�
+% EDFファイルをmat形式に変換してstructデータに変換するための関数
 % 
 % 
 %-------------------------------------------------- 
@@ -9,46 +9,31 @@ if nargin < 2; datatype = 'EEG_notnecessary';end
     [hdr,sighdr,data] = blockEdfLoad(filename);
 
 if strcmp('EEG',datatype)
-    for i = 1 : length(sighdr)
-        %%�ǂݍ���EDF�t�@�C���̃`�����l�����w��
-        if strcmp(sighdr(i).signal_labels,'EEG C3-A2')
-            C3_index = i;
-        elseif strcmp(sighdr(i).signal_labels,'EEG C4-A1')
-            C4_index = i;
-        elseif strcmp(sighdr(i).signal_labels,'EEG O1-A2')
-            O1_index = i;
-        elseif strcmp(sighdr(i).signal_labels,'EEG O2-A1')
-            O2_index = i;
-        elseif strcmp(sighdr(i).signal_labels,'EMG Chin')
-            EMG_index = i;
-        elseif contains(sighdr(i).signal_labels,'ECG')
-            ECG_index = i;
-        elseif contains(sighdr(i).signal_labels,'EOG Right')
-            EOG_R_index = i;
-        elseif contains(sighdr(i).signal_labels,'EOG Left')
-            EOG_L_index = i;
-        end
+    %%読み込むEDFファイルのチャンネルを指定
+    labels = {sighdr.signal_labels};
+    C3_index = find(strcmp(labels,'EEG C3-A2'),1);
+    if isempty(C3_index)
+        error('SpindleAPP:noC3','チャンネル"EEG C3-A2"がEDFにありません．含まれるチャンネル: %s',strjoin(labels,', '));
     end
     C3 = data{1,C3_index};
-    C4 = data{1,C4_index};
-    O1 = data{1,O1_index};
-    O2 = data{1,O2_index};
+    N  = length(C3);
+
+    %検出に使うのはC3のみ．他のチャンネルは，無い場合や長さが違う場合はNaNで埋める
+    C4 = pickChannel(data,strcmp(labels,'EEG C4-A1'),N);
+    O1 = pickChannel(data,strcmp(labels,'EEG O1-A2'),N);
+    O2 = pickChannel(data,strcmp(labels,'EEG O2-A1'),N);
     EEG = horzcat(C3,C4,O1,O2);
 
-    EMGchin = data{1,EMG_index};
-    ECG = data{1,ECG_index};
-    
-    try
-        LEOG = data{1,EOG_L_index};
-        REOG = data{1,EOG_R_index};
-        EOG = horzcat(LEOG,REOG);
-    catch
-        EOG = zeros(length(data{i}),2);
+    EMGchin = pickChannel(data,strcmp(labels,'EMG Chin'),[]);
+    ECG  = pickChannel(data,contains(labels,'ECG'),[]);
+    LEOG = pickChannel(data,contains(labels,'EOG Left'),[]);
+    REOG = pickChannel(data,contains(labels,'EOG Right'),[]);
+    if numel(LEOG) ~= numel(REOG)
+        LEOG = NaN; REOG = NaN;
     end
-     
-    
-   
+    EOG = horzcat(LEOG,REOG);
 else
+    C3_index = 1;
     C3 = data{1,1};
     C4 = data{1,2};
     O1 = data{1,3};
@@ -61,5 +46,19 @@ else
     EMGchin = data{1,7};
     ECG = data{1,8};
 end
-    PSGdata = struct('EEG',EEG,'EOG',EOG,'EMGchin',EMGchin,'ECG',ECG);
+    Fs = sighdr(C3_index).samples_in_record/hdr.data_record_duration; %C3の実際のサンプリング周波数
+    PSGdata = struct('EEG',EEG,'EOG',EOG,'EMGchin',EMGchin,'ECG',ECG,'Fs',Fs);
+end
+
+function x = pickChannel(data,mask,N)
+%maskに最後に一致するチャンネルを返す．Nを指定した場合，長さがNでなければNaN(N,1)
+    k = find(mask,1,'last');
+    if isempty(k)
+        x = NaN(max([N,1]),1);
+    else
+        x = data{1,k};
+        if ~isempty(N) && length(x) ~= N
+            x = NaN(N,1);
+        end
+    end
 end

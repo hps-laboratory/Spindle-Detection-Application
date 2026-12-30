@@ -1,18 +1,18 @@
 function spindle_auto = Label2Duration_Y(spindle_label_auto,params)
 
-%EVALUATE_SPINDLE 睡眠紡錘波のラベルからdurationデータへの変換
-%   詳細説明をここに記述
+%EVALUATE_SPINDLE 逹｡逵邏｡骭俶ｳ｢縺ｮ繝ｩ繝吶Ν縺九ｉduration繝�繝ｼ繧ｿ縺ｸ縺ｮ螟画鋤
+%   隧ｳ邏ｰ隱ｬ譏弱ｒ縺薙％縺ｫ險倩ｿｰ
 
     Fs = params.Fs;
     T  = params.T;
-    win_len = params.win_len*Fs;
-    slide_len = params.slide_len*Fs;
+    win_len = round(params.win_len*Fs);
+    slide_len = round(params.slide_len*Fs);
    
     spindle_auto = zeros(Fs*T,1);
     spindle_auto_ind = find(spindle_label_auto==1);
     
     for j = 1 :length(spindle_auto_ind)
-         StartIndex = Fs + spindle_auto_ind(j)*slide_len;
+         StartIndex = 1 + Fs + (spindle_auto_ind(j)-1)*slide_len; %FeatureExtraction縺ｮ遯薙→蜷後§菴咲ｽｮ
          EndIndex   = StartIndex + win_len;
 %          spindle_auto(StartIndex:EndIndex,1) = spindle_auto(StartIndex:EndIndex,1) + spindle_prob(spindle_auto_ind(j),1);
          spindle_auto(StartIndex:EndIndex,1) = spindle_auto(StartIndex:EndIndex,1)+1;

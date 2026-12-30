@@ -1,7 +1,7 @@
 function  ColorSpindleArea4MASS(EEG,SpindleSegment_E1,Fs_old)
 %----------------------------------------------------------
-% spindle��Ԃ𒅐F���邽�߂̊֐�
-% Auto:�ԐF
+% spindle区間を着色するための関数
+% Auto:赤色
 %----------------------------------------------------------
 
 N  = size(EEG,1);
@@ -17,7 +17,7 @@ SpindleEndE1   = find(diff(spindle_E1)==-1)-1;
 
 
 plot(t,EEG(:,1))
-ylabel('EEG [��V]')
+ylabel('EEG [μV]')
 ylim([-80 80])
 for i = 1 :length(SpindleStartE1)
     Square_coloring([t(SpindleStartE1(i)) t(SpindleEndE1(i))],'red');

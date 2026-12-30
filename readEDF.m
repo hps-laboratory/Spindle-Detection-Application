@@ -9,6 +9,10 @@ disp(filename)
 data  = ConvertEDF(filename,'EEG');%読み込むEDFファイルによってチャンネル名のへんこうが必須
 
 % EEG にローパスフィルタを掛ける
-data.EEG=lowpass(data.EEG,60,params.Fs);
+if abs(data.Fs - params.Fs) > 1e-6*params.Fs
+    error('SpindleAPP:FsMismatch','EDFのサンプリング周波数は%g Hzですが，設定値は%g Hzです．Settingタブの値を合わせてください．',data.Fs,params.Fs);
+end
+valid = ~any(isnan(data.EEG),1); %存在しないチャンネル(NaN)は除く
+data.EEG(:,valid)=lowpass(data.EEG(:,valid),60,params.Fs);
 
 end  

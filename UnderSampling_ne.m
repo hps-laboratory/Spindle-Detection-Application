@@ -1,6 +1,6 @@
 function [UnderSampledDataset,UnderSampledTarget] = UnderSampling_ne(Dataset,Targets,ratio,Num_pos)
-%UNTITLED2 この関数の概要をここに記述
-%   詳細説明をここに記述
+%UNTITLED2 縺薙�ｮ髢｢謨ｰ縺ｮ讎りｦ√ｒ縺薙％縺ｫ險倩ｿｰ
+%   隧ｳ邏ｰ隱ｬ譏弱ｒ縺薙％縺ｫ險倩ｿｰ
     PositiveSample = Dataset(Targets==1,:);
     NegativeSample = Dataset(Targets==0,:);
     N_pos = sum(Targets==1);

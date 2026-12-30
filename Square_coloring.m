@@ -1,24 +1,24 @@
 function Square_coloring(PX,color,PY, Bace )
 hold on;
 
-xlimit = get(gca, 'XLim');                                                  % ƒfƒtƒHƒ‹ƒgXƒŒƒ“ƒWİ’è
-ylimit = get(gca, 'YLim');                                                  % ƒfƒtƒHƒ‹ƒgXƒŒƒ“ƒWİ’è
-colordflt = [1.0 1.0 0.9];                                                  % ƒfƒtƒHƒ‹ƒgFFƒNƒŠ[ƒ€
-if nargin<4, Bace = ylimit(1); end                                          % ˆÈ‰ºCˆø”‚ª‘«‚è‚È‚¢‚É–„‚ß‚Ü‚·B
+xlimit = get(gca, 'XLim');                                                  % ãƒ‡ãƒ•ã‚©ãƒ«ãƒˆXãƒ¬ãƒ³ã‚¸è¨­å®š
+ylimit = get(gca, 'YLim');                                                  % ãƒ‡ãƒ•ã‚©ãƒ«ãƒˆXãƒ¬ãƒ³ã‚¸è¨­å®š
+colordflt = [1.0 1.0 0.9];                                                  % ãƒ‡ãƒ•ã‚©ãƒ«ãƒˆè‰²ï¼šã‚¯ãƒªãƒ¼ãƒ 
+if nargin<4, Bace = ylimit(1); end                                          % ä»¥ä¸‹ï¼Œå¼•æ•°ãŒè¶³ã‚Šãªã„æ™‚ã«åŸ‹ã‚ã¾ã™ã€‚
 if nargin<3, PY = [ylimit(2), ylimit(2)]; end                               % 
 if nargin<2, color = colordflt; end                                         % 
 if nargin<1, PX = [xlimit(1), xlimit(2)]; end                               % 
 
-Area_handle = area(PX , PY, Bace,'FaceAlpha',0.3);                                          % “h‚é”ÍˆÍ([X_1 X_2],[y1 y2])
+Area_handle = area(PX , PY, Bace,'FaceAlpha',0.3);                                          % å¡—ã‚‹ç¯„å›²([X_1 X_2],[y1 y2])
 hold off;                                                                   % 
-set(Area_handle,'FaceColor', color);                                        % “h‚è‚Â‚Ô‚µF
-set(Area_handle,'LineStyle','none');                                        % “h‚è‚Â‚Ô‚µ•”•ª‚É˜g‚ğ•`‚©‚È‚¢
-set(Area_handle,'ShowBaseline','off');                                      % ƒx[ƒXƒ‰ƒCƒ“‚Ì•s‰Â‹‰»
-set(gca,'layer','top');                                                     % grid‚ğ“h‚è‚Â‚Ô‚µ‚Ì‘O–Ê‚Éo‚·
-set(Area_handle.Annotation.LegendInformation, 'IconDisplayStyle','off');    % legend‚É“ü‚ê‚È‚¢‚æ‚¤‚É‚·‚é
-children_handle = get(gca, 'Children');                                     % AxisƒIƒuƒWƒFƒNƒg‚ÌqƒIƒuƒWƒFƒNƒg‚ğæ“¾
-set(gca, 'Children', circshift(children_handle,[-1 0]));                    % qƒIƒuƒWƒFƒNƒg‚Ì‡”Ô•ÏX
+set(Area_handle,'FaceColor', color);                                        % å¡—ã‚Šã¤ã¶ã—è‰²
+set(Area_handle,'LineStyle','none');                                        % å¡—ã‚Šã¤ã¶ã—éƒ¨åˆ†ã«æ ã‚’æã‹ãªã„
+set(Area_handle,'ShowBaseline','off');                                      % ãƒ™ãƒ¼ã‚¹ãƒ©ã‚¤ãƒ³ã®ä¸å¯è¦–åŒ–
+set(gca,'layer','top');                                                     % gridã‚’å¡—ã‚Šã¤ã¶ã—ã®å‰é¢ã«å‡ºã™
+set(Area_handle.Annotation.LegendInformation, 'IconDisplayStyle','off');    % legendã«å…¥ã‚Œãªã„ã‚ˆã†ã«ã™ã‚‹
+children_handle = get(gca, 'Children');                                     % Axisã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã®å­ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã‚’å–å¾—
+set(gca, 'Children', circshift(children_handle,[-1 0]));                    % å­ã‚ªãƒ–ã‚¸ã‚§ã‚¯ãƒˆã®é †ç•ªå¤‰æ›´
 
-set(gca,'Xlim',xlimit);							    % •\¦‚Ì’²®
+set(gca,'Xlim',xlimit);							    % è¡¨ç¤ºã®èª¿æ•´
 set(gca,'Ylim',ylimit);							    %
 end

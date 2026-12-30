@@ -10,9 +10,8 @@ T = params.T;
 
 % --- Initializeation --- %
 Fs = params.Fs;
-t1 = 0 : 1/Fs : params.T - 1/Fs;
-win_len   = win_len*Fs;
-slide_len = slide_len*Fs;
+win_len   = round(win_len*Fs);
+slide_len = round(slide_len*Fs);
 
 tic
 Data = struct;
@@ -51,25 +50,10 @@ for i = 1:length(EEG_epoch) %epochごとに計算
         %指標2 Rがいる
         Rat = max(R ./sR,0.1);
         %指標3　EEGデータのみ
+        %注意: 論文の式 x(n)^2-x(n-1)x(n+1) とは異なり，x(n)^2-x(n-1)x(n) を計算している．
+        %Model/models.mat は現行の特徴量定義を前提とするため，変更する場合は再学習が必要．
         teager_energy = X(2:end-1,1).^2-X(1:end-2,1).*X(2:end-1,1);
         
-        %お試しプロット
-        if i == 5
-            subplot(4,1,1)
-            plot(t1,EEG_epoch{(i), 1}(:,1))
-            ylabel('[μV]')
-            ylim([-60 60])
-            
-            subplot(4,1,2)
-            plot(t1,sigma_index)
-            
-            subplot(4,1,3)
-            plot(t1(1:end-2*Fs),Rat)
-            
-            subplot(4,1,4)
-            plot(t1(2:end-1),teager_energy)
-            xlabel('time [s]')
-        end
         % --- window sliding と feature extraction--- %
         while EndIndex <= (T-1)*Fs
             Rat_temp = Rat(StartIndex-Fs:EndIndex-Fs);

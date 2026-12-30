@@ -8,7 +8,7 @@ function [sst_coeff,f] = SST_coeff(Stage2PSGData,Fs)
 % f : frequency vector
 
 
-% --- 1‚ÌƒCƒeƒŒ[ƒ^‚¾‚¯ --- %
+% --- 1ã®ã‚¤ãƒ†ãƒ¬ãƒ¼ã‚¿ã ã‘ --- %
 [tempsst_coeff,f] = wsst(Stage2PSGData,Fs,'amor');
 sst_coeff   = abs(tempsst_coeff);
 
