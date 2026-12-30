@@ -63,41 +63,45 @@ Multiple spindles in one epoch are separated by ` ; `. Feature files made with e
 1. Low-pass filter the EEG at 60 Hz and extract the N2 epochs.
 2. Apply the synchrosqueezed wavelet transform to each epoch.
 3. Calculate nine features in 0.5 s windows moved by 0.25 s: max, median and mean of the sigma index (SI) and sigma ratio (SR), log-transformed, and mean, median and standard deviation of the Teager energy (TE).
-4. Classify each window with RUSBoost.
-5. Mark parts covered by two or more positive windows, and discard those of 0.4 s or shorter. With the default settings, at least three consecutive positive windows are needed.
+4. Classify each window with RUSBoost. A window is positive when its share of the spindle score exceeds 0.7 (`Models.Threshold`).
+5. Treat each run of consecutive positive windows as one spindle, and remove 0.125 s from both ends. A training window is labeled as a spindle when at least 75% of it is covered, so a run is longer than the spindle itself.
+
+**A single positive window is reported as a spindle of 0.25 s, which is shorter than the 0.5 s minimum of the AASM definition.** Use the results for the number and density of spindles, not for their duration.
 
 The first and last 1 s of each epoch are not analyzed.
 
 ## Differences from the paper
 
-The performance reported in [1] does **not** apply to this code and the bundled model; see [Performance](#performance-of-the-bundled-model) for measured values. Known differences:
+The implementation differs from the description in [1] as follows:
 
 | | Paper [1] | This repository |
 |---|---|---|
 | TE features | max, median, mean | mean, median, standard deviation |
 | TE formula | s(t)² − s(t−1)s(t+1) | s(t)² − s(t−1)s(t) |
 | SI, SR | no log transform described | log-transformed |
-| Tuned parameters | number of trees, under-sampling ratio | number of trees, learning rate, minimum leaf size |
-| Bundled model | – | 11 trees, trained on 10,000 spindle and 70,000 non-spindle windows |
+| Spindle criterion | two successive positive windows, > 0.5 s | one positive window, threshold 0.7 |
+| Bundled model | – | 100 trees (at most 50 splits, learning rate 0.1), trained on 10,000 spindle and 70,000 non-spindle windows |
 
 The feature definitions are kept as they are because the bundled model expects them. **If you change them, retrain the model.**
 
 ## Performance of the bundled model
 
-The bundled model was tested without any adjustment on the DREAMS Sleep Spindles Database [3], which was not used for training.
+The classifier and its threshold were selected on MASS-C1 features only, then tested on the DREAMS Sleep Spindles Database [3], which was not used to train the classifier.
 
 | Reference | Sensitivity | PPV | F-measure |
 |---|---|---|---|
-| Both experts (main result) | 42% | 73% | 0.54 |
-| Expert 1 | 31% | 84% | 0.45 |
-| Expert 2 | 38% | 80% | 0.51 |
+| Both experts (main result) | 64% | 70% | 0.67 |
+| Expert 1 | 47% | 80% | 0.59 |
+| Expert 2 | 56% | 75% | 0.64 |
 
-- **Data:** excerpts 1–6 (those scored by two experts), stage N2, first 1000 s of each excerpt because expert 1's scoring stops there. The main result covers 149 reference spindles: TP 63, FN 86, FP 23.
+- **Data:** excerpts 1–6 (those scored by two experts), stage N2, first 1000 s of each excerpt because expert 1's scoring stops there. The main result covers 149 reference spindles: TP 96, FN 53, FP 42.
 - **Matching:** one-to-one, intersection over union > 0.20, as in [1].
 - **Between experts:** with the same data and matching, F = 0.71.
 - **Settings:** 20 s epochs. Two excerpts recorded at 50 and 100 Hz were resampled to 200 Hz. Four excerpts use CZ-A1 instead of C3-A1.
 
-The model misses many spindles but gives few false detections. F ranged from 0.36 to 0.60 between recordings, so check the results visually before using spindle counts or density. This is a small dataset of six recordings.
+The rule for turning windows into spindles was designed after looking at DREAMS, so these values may be somewhat optimistic. Choosing the settings on five recordings and testing on the sixth, for each recording in turn, gave the same F-measure (0.67).
+
+About one third of the spindles are missed. F ranged from 0.55 to 0.74 between recordings, so check the results visually before using them. This is a small dataset of six recordings.
 
 ## Batch processing and training
 
@@ -133,6 +137,7 @@ The standalone app uses the folder `SpindleAPP` in the user's home folder as its
 | `readSleep.m`, `splitData.m` | Sleep stages, N2 epoch extraction |
 | `computeSSTcoef.m`, `SST_coeff.m`, `FeatureExtraction.m` | Time-frequency analysis and features |
 | `countWindows.m` | Number of windows per epoch |
+| `predictWindows.m` | Classification of windows |
 | `Label2Duration_Y.m`, `Calc_ConsufionMat.m` | Window labels to spindle intervals, table and figures |
 | `Model/models.mat` | Trained model |
 

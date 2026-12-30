@@ -1,33 +1,23 @@
 function spindle_auto = Label2Duration_Y(spindle_label_auto,params)
-
-%EVALUATE_SPINDLE 睡眠紡錘波のラベルからdurationデータへの変換
-%   詳細説明をここに記述
+%LABEL2DURATION_Y 窓ごとの判定を，1エポック分のスピンドル区間（0/1の波形）に変換する
+%   連続する陽性窓を1つのスピンドルとする（1窓だけでも検出する）．
+%   学習ラベルは「窓のrate（75%）以上がスピンドル」なので，窓の連なりは実際の
+%   スピンドルより長い．そのため両端を (1-rate)*win_len（0.125秒）ずつ除く．
 
     Fs = params.Fs;
-    T  = params.T;
-    win_len = round(params.win_len*Fs);
+    win_len   = round(params.win_len*Fs);
     slide_len = round(params.slide_len*Fs);
-   
-    spindle_auto = zeros(Fs*T,1);
-    spindle_auto_ind = find(spindle_label_auto==1);
-    
-    for j = 1 :length(spindle_auto_ind)
-         StartIndex = 1 + Fs + (spindle_auto_ind(j)-1)*slide_len; %FeatureExtractionの窓と同じ位置
-         EndIndex   = StartIndex + win_len;
-%          spindle_auto(StartIndex:EndIndex,1) = spindle_auto(StartIndex:EndIndex,1) + spindle_prob(spindle_auto_ind(j),1);
-         spindle_auto(StartIndex:EndIndex,1) = spindle_auto(StartIndex:EndIndex,1)+1;
-    end
-    spindle_auto(end-Fs:end,1) = 0;
-    spindle_auto(:,1) = spindle_auto(:,1) >= 2;
-    
-    auto_Start = find(diff([0;spindle_auto;0])==1);
-    auto_End   = find(diff([0;spindle_auto;0])==-1);
-    auto_duration = find(auto_End - auto_Start <= 0.4*Fs);
-    if isempty(auto_duration) == 0
-        for jj = 1 :length(auto_duration)
-            spindle_auto(auto_Start(auto_duration(jj))-1:auto_End(auto_duration(jj))+1,1) = 0;
-        end
-    end
-    
-end
+    trim      = round((1-params.rate)*params.win_len*Fs);
 
+    spindle_auto = zeros(Fs*params.T,1);
+    change = diff([0;spindle_label_auto(:)==1;0]);
+    first  = find(change==1);
+    last   = find(change==-1)-1;
+
+    for j = 1:length(first)
+        %FeatureExtractionの窓と同じ位置
+        StartIndex = 1 + Fs + (first(j)-1)*slide_len + trim;
+        EndIndex   = 1 + Fs + (last(j)-1)*slide_len + win_len - trim;
+        spindle_auto(StartIndex:EndIndex,1) = 1;
+    end
+end

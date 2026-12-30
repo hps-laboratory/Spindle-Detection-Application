@@ -74,14 +74,11 @@ index  = (1:1:N_sub);
 [TrainData,TrainTarget] = UnderSampling_ne(TrainData,TrainTarget,u,Num);%アンダーサンプリング
 
 % --- RUSBoostモデルの構築 --- %
-parameterlist = hyperparameters('fitcensemble',TrainData,TrainTarget,'Tree');
-parameterlist = parameterlist(2:4);
-parameterlist(3,1).Range = [1,300];
-Optimize_options = struct('Optimizer','bayesopt','AcquisitionFunctionName','expected-improvement-per-second-plus',...
-    'MaxObjectiveEvaluations',15,'UseParallel',false,'Holdout',0.3,'ShowPlots',false);
+%設定はMASS-C1の特徴量による5分割交差検証で選んだもの
 Models.RUSB_model = fitcensemble(TrainData,TrainTarget,'Method','RUSBoost',...
-    'Learners','tree','RatioToSmallest',3,'OptimizeHyperparameters',parameterlist,...
-    'HyperparameterOptimizationOptions',Optimize_options);
+    'Learners',templateTree('MinLeafSize',20,'MaxNumSplits',50),...
+    'NumLearningCycles',100,'LearnRate',0.1,'RatioToSmallest',[1 1]);
+Models.Threshold = 0.7;%陽性とするスコアの割合
 % ---
 
 
@@ -92,7 +89,7 @@ for m=1:length(filelist_edf)
     [TestData_Y,TestData_st_Y] = createDataset_Y(Feature_dir,struct('name',[name '.mat']),false);
     load(fullfile(Feature_dir,[name '.mat']),'epochIndex');
 
-    RUSB_estimation = predict(Models.RUSB_model,TestData_Y);
+    RUSB_estimation = predictWindows(Models,TestData_Y);
 
     %---------figureの保存先のディレクトリの作成----------%
     dirname = fullfile(fig_savedir,name);
