@@ -6,10 +6,12 @@ The app analyzes the C3 channel during stage N2 only. It is intended for researc
 
 ## Requirements
 
-- MATLAB. The current code was tested on R2026b (macOS, Apple silicon) with synthetic EEG.
+- MATLAB. The current code was tested on R2026b (macOS, Apple silicon) with synthetic and real EEG.
 - Signal Processing Toolbox
 - Wavelet Toolbox
 - Statistics and Machine Learning Toolbox
+
+MATLAB is not needed for the standalone version, but the free [MATLAB Runtime](https://www.mathworks.com/products/compiler/matlab-runtime.html) is. Its release must match the MATLAB release used to build the app.
 
 ## Input files
 
@@ -68,7 +70,7 @@ The first and last 1 s of each epoch are not analyzed.
 
 ## Differences from the paper
 
-The performance reported in [1] has **not** been verified for this code and the bundled model. Known differences:
+The performance reported in [1] does **not** apply to this code and the bundled model; see [Performance](#performance-of-the-bundled-model) for measured values. Known differences:
 
 | | Paper [1] | This repository |
 |---|---|---|
@@ -79,6 +81,23 @@ The performance reported in [1] has **not** been verified for this code and the 
 | Bundled model | – | 11 trees, trained on 10,000 spindle and 70,000 non-spindle windows |
 
 The feature definitions are kept as they are because the bundled model expects them. **If you change them, retrain the model.**
+
+## Performance of the bundled model
+
+The bundled model was tested without any adjustment on the DREAMS Sleep Spindles Database [3], which was not used for training.
+
+| Reference | Sensitivity | PPV | F-measure |
+|---|---|---|---|
+| Both experts (main result) | 42% | 73% | 0.54 |
+| Expert 1 | 31% | 84% | 0.45 |
+| Expert 2 | 38% | 80% | 0.51 |
+
+- **Data:** excerpts 1–6 (those scored by two experts), stage N2, first 1000 s of each excerpt because expert 1's scoring stops there. The main result covers 149 reference spindles: TP 63, FN 86, FP 23.
+- **Matching:** one-to-one, intersection over union > 0.20, as in [1].
+- **Between experts:** with the same data and matching, F = 0.71.
+- **Settings:** 20 s epochs. Two excerpts recorded at 50 and 100 Hz were resampled to 200 Hz. Four excerpts use CZ-A1 instead of C3-A1.
+
+The model misses many spindles but gives few false detections. F ranged from 0.36 to 0.60 between recordings, so check the results visually before using spindle counts or density. This is a small dataset of six recordings.
 
 ## Batch processing and training
 
@@ -91,6 +110,18 @@ The feature definitions are kept as they are because the bundled model expects t
 The bundled model was trained on features extracted from the Montreal Archive of Sleep Studies, cohort 1 (MASS-C1) [2]. `Model/models.mat` contains only the trained trees, not the features or labels.
 
 MASS recordings are not distributed here. To obtain them, apply to the [MASS team](http://www.ceams-carsm.ca/en/MASS); approval from your local research ethics board is required. MASS is needed only to retrain the model or reproduce the paper, not to use the app.
+
+## Building the standalone app
+
+MATLAB Compiler is required. Run this in the repository folder, on the operating system you are building for:
+
+```matlab
+compiler.build.standaloneApplication('SpindleAPP.mlapp', ...
+    'AdditionalFiles', {'Model','left.png','Right.png'}, ...
+    'OutputDir', fullfile('..','SpindleAPP_standalone'))
+```
+
+The standalone app uses the folder `SpindleAPP` in the user's home folder as its working folder. Intermediate data, and output for which no folder is chosen, are saved there.
 
 ## Main files
 
@@ -107,8 +138,14 @@ MASS recordings are not distributed here. To obtain them, apply to the [MASS tea
 
 `blockEdfLoad.m` is by Dennis A. Dean, II (Brigham and Women's Hospital); see the notice in the file.
 
+## License
+
+[MIT License](LICENSE), except `blockEdfLoad.m`, which is third-party code under the notice in that file.
+
 ## References
 
 [1] T. Kinoshita, K. Fujiwara, M. Kano, K. Ogawa, Y. Sumi, M. Matsuo, and H. Kadotani, "Sleep Spindle Detection Using RUSBoost and Synchrosqueezed Wavelet Transform," *IEEE Transactions on Neural Systems and Rehabilitation Engineering*, vol. 28, no. 2, pp. 390–398, 2020. https://doi.org/10.1109/TNSRE.2020.2964597
 
 [2] C. O'Reilly, N. Gosselin, J. Carrier, and T. Nielsen, "Montreal Archive of Sleep Studies: an open-access resource for instrument benchmarking and exploratory research," *Journal of Sleep Research*, vol. 23, no. 6, pp. 628–635, 2014. https://doi.org/10.1111/jsr.12169
+
+[3] S. Devuyst, "The DREAMS Databases and Assessment Algorithm," Zenodo. https://doi.org/10.5281/zenodo.2650142. Databases of the University of MONS – TCTS Laboratory (Stéphanie Devuyst, Thierry Dutoit) and Université Libre de Bruxelles – CHU de Charleroi Sleep Laboratory (Myriam Kerkhofs), CC BY-NC-ND 3.0.

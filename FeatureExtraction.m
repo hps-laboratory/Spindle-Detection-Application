@@ -1,5 +1,5 @@
-function [Data_integrated,Data] = YAMAHA_FeatureExtraction3(SST,params,EEG_epoch)
-%  YAMAHA_FEATUREEXTRACTION 特徴抽出
+function [Data_integrated,Data] = FeatureExtraction(SST,params,EEG_epoch)
+%  FEATUREEXTRACTION 特徴抽出
 %パラメータ
 % --- Parameters settings --- %
 
