@@ -13,7 +13,7 @@ if strcmp('EEG',datatype)
     labels = {sighdr.signal_labels};
     C3_index = find(strcmp(labels,'EEG C3-A2'),1);
     if isempty(C3_index)
-        error('SpindleAPP:noC3','チャンネル"EEG C3-A2"がEDFにありません．含まれるチャンネル: %s',strjoin(labels,', '));
+        error('SpindleAPP:noC3','The EDF file has no channel "EEG C3-A2". Channels found: %s',strjoin(labels,', '));
     end
     C3 = data{1,C3_index};
     N  = length(C3);

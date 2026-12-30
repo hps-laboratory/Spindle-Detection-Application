@@ -40,7 +40,7 @@ onset,duration,annotation
 2. **Setting** tab: choose the folder for figures, and check "Time range" (epoch length in seconds) and "Sampling rate". The bundled model is selected by default. `sample_per_30s` is calculated automatically.
 3. **Preprocessing** tab: select the EDF file, the sleep stage file and the feature folder, then click **Calculate Feature Matrix**.
 4. **Sleep Spindle Detection** tab: click **Sleep Spindle Detection**. To reuse features calculated earlier, select them with **load** first.
-5. **Result Table** tab: click **エクセルへ保存** to export the table to Excel.
+5. **Result Table** tab: click **Save to Excel** to export the table to Excel.
 
 If no output folder is chosen, files are written to the current folder. Intermediate data are saved in `Preproc/` under the current folder.
 
@@ -50,11 +50,11 @@ One PNG per N2 epoch (EEG with detected spindles in red, SI, SR and TE), and a t
 
 | Column | Meaning |
 |---|---|
-| フレーム番号 | Serial number among N2 epochs |
-| 記録エポック番号 | Epoch number in the original recording (CSV row) |
-| スピンドル数 | Number of spindles in the epoch |
-| 開始[s] / 終了[s]（エポック内） | Start / end in seconds from the start of the epoch |
-| 開始[s] / 終了[s]（記録開始から） | Start / end in seconds from the start of the recording |
+| N2 epoch | Serial number among N2 epochs |
+| Recording epoch | Epoch number in the original recording (CSV row) |
+| Spindles | Number of spindles in the epoch |
+| Start / End in epoch (s) | Start / end in seconds from the start of the epoch |
+| Start / End in recording (s) | Start / end in seconds from the start of the recording |
 
 Multiple spindles in one epoch are separated by ` ; `. Feature files made with earlier versions can still be loaded, but the recording epoch number and recording time will be empty.
 

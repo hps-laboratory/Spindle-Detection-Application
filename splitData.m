@@ -10,10 +10,10 @@ N2_num = find((Stage.("annotation")== 'N2'));
 
 EpochNum=numel(N2_num) ;  %epoch数
 if EpochNum == 0
-    error('SpindleAPP:noN2','睡眠段階ファイルのannotation列に"N2"がありません．');
+    error('SpindleAPP:noN2','The annotation column of the sleep stage file contains no "N2".');
 end
 if TimeRange_Y*N2_num(end)*Fs_Y > size(EEG,1)
-    error('SpindleAPP:shortEEG','EEGが睡眠段階表より短いため，エポック%dを切り出せません．EDFとCSVの組合せとエポック長を確認してください．',N2_num(end));
+    error('SpindleAPP:shortEEG','Epoch %d cannot be extracted because the EEG is shorter than the sleep stage file. Check that the EDF and CSV files match and that the epoch length is correct.',N2_num(end));
 end
 
 EEG_epoch = cell(EpochNum,1);

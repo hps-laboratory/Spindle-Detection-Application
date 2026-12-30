@@ -11,7 +11,7 @@ function [Conf_mat,Spindle_num,spindleToT] = Calc_ConsufionMat(TestData,predicte
 if nargin < 5; filename = ''; end
 nEpoch = length(predicted_label)/sample_per_epoch;
 if mod(nEpoch,1) ~= 0
-    error('SpindleAPP:windowCount','窓の数(%d)が1エポックあたりの窓数(%d)で割り切れません．特徴量の計算時と設定が違います．',length(predicted_label),sample_per_epoch);
+    error('SpindleAPP:windowCount','The number of windows (%d) is not a multiple of the windows per epoch (%d). The settings differ from those used to calculate the features.',length(predicted_label),sample_per_epoch);
 end
 if nargin < 6 || isempty(epochIndex); epochIndex = NaN(nEpoch,1); end
 
